@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Expert Pro - Gestion Complète</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+body { background: #f0f2f5; padding: 12px; transition: background 0.2s; }
+body.dark { background: #0f172a; color: #f1f5f9; }
+.container { max-width: 1400px; margin: 0 auto; }
+.header { background: white; border-radius: 16px; padding: 12px 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+body.dark .header { background: #1e293b; }
+.logo h1 { font-size: 1.3rem; color: #1e6f3f; }
+.logo p { font-size: 0.7rem; color: #64748b; }
+body.dark .logo p { color: #94a3b8; }
+.user-profile, .sync-btn { display: flex; align-items: center; gap: 8px; background: #f0f2f5; padding: 4px 12px; border-radius: 30px; cursor: pointer; }
+.sync-btn { background: #2563eb; color: white; cursor: pointer; border: none; font-size: 0.7rem; padding: 4px 10px; transition: background 0.3s; }
+.sync-btn.success { background: #22c55e; }
+.sync-btn.error { background: #dc2626; }
+body.dark .user-profile { background: #334155; }
+.avatar { width: 28px; height: 28px; background: #1e6f3f; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpi-card { background: white; border-radius: 12px; padding: 12px; text-align: center; border: 1px solid #e2e8f0; }
+body.dark .kpi-card { background: #1e293b; border-color: #334155; }
+.kpi-value { font-size: 1.2rem; font-weight: bold; margin-top: 5px; }
+.kpi-label { font-size: 0.7rem; color: #64748b; }
+body.dark .kpi-label { color: #94a3b8; }
+.progress-bar { height: 4px; background: #e2e8f0; border-radius: 2px; margin-top: 8px; }
+.progress-fill { height: 100%; background: #22c55e; border-radius: 2px; }
+.tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 16px; overflow-x: auto; }
+.tab { padding: 6px 14px; border-radius: 20px; cursor: pointer; background: white; border: 1px solid #e2e8f0; font-size: 0.75rem; white-space: nowrap; }
+body.dark .tab { background: #1e293b; border-color: #334155; color: #f1f5f9; }
+.tab.active { background: #1e6f3f; color: white; border-color: #1e6f3f; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.panel { background: white; border-radius: 12px; padding: 15px; margin-bottom: 16px; border: 1px solid #e2e8f0; }
+body.dark .panel { background: #1e293b; border-color: #334155; }
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.panel-header h3 { font-size: 0.9rem; }
+.chart-container { height: 180px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+th, td { padding: 8px 4px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+body.dark th, body.dark td { border-color: #334155; }
+.badge { padding: 2px 8px; border-radius: 12px; font-size: 0.6rem; font-weight: 600; }
+.badge-paid { background: rgba(34,197,94,0.2); color: #22c55e; }
+.badge-unpaid { background: rgba(220,38,38,0.2); color: #dc2626; }
+.badge-partial { background: rgba(245,158,11,0.2); color: #f59e0b; }
+.btn { padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.75rem; background: #e2e8f0; transition: all 0.2s; }
+body.dark .btn { background: #334155; color: #f1f5f9; }
+.btn-primary { background: #1e6f3f; color: white; }
+.btn-danger { background: #dc2626; color: white; }
+.btn-sm { padding: 4px 8px; font-size: 0.65rem; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+.modal-content { background: white; padding: 20px; border-radius: 16px; max-width: 500px; width: 90%; max-height: 85vh; overflow-y: auto; }
+body.dark .modal-content { background: #1e293b; }
+input, select, textarea { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; background: white; margin: 5px 0 12px; }
+body.dark input, body.dark select, body.dark textarea { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+.form-group { margin-bottom: 12px; }
+.form-group label { font-size: 0.75rem; font-weight: 500; display: block; margin-bottom: 4px; }
+.product-line { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.product-line select { flex: 2; margin: 0; }
+.product-line input { flex: 1; margin: 0; }
+.product-line button { flex: 0; }
+.attendance-row { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #e2e8f0; }
+.log-entry { font-family: monospace; font-size: 0.7rem; border-left: 3px solid #1e6f3f; padding: 5px; margin: 5px 0; background: #f8fafc; }
+.log-entry.red { border-left-color: #dc2626; background: #fee2e2; }
+body.dark .log-entry { background: #0f172a; }
+@media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@media print { body * { visibility: hidden; } .receipt-print, .receipt-print * { visibility: visible; } .receipt-print { position: absolute; top: 0; left: 0; width: 100%; background: white; padding: 20px; } }
+#syncStatus { position: fixed; bottom: 10px; right: 10px; background-color: #1e6f3f; color: white; padding: 5px 10px; border-radius: 20px; font-size: 12px; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+.password-visible { font-family: monospace; background: #f1f5f9; padding: 2px 4px; border-radius: 4px; }
+body.dark .password-visible { background: #334155; }
+.attendance-warning { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; margin-bottom: 15px; border-radius: 8px; color: #856404; display: flex; justify-content: space-between; align-items: center; }
+.help-card { background: #f1f5f9; padding: 12px; margin: 8px 0; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+.help-card:hover { background: #e2e8f0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"><h1 id="storeNameHeader">🏪 Business Expert Pro</h1><p id="currentDateTime"></p></div>
+    <div style="display: flex; gap: 10px;">
+      <div class="sync-btn" onclick="syncWithCloud()">🔄 Synchro</div>
+      <div class="user-profile" onclick="openProfileModal()"><div class="avatar">👤</div><span id="userRoleDisplay">Admin</span></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">💰 REVENUS (MOIS)</div><div class="kpi-value" id="totalIncome">0 FCFA</div><div class="progress-bar"><div class="progress-fill" id="incomeProgress" style="width:0%"></div></div></div>
+    <div class="kpi-card role-accountant"><div class="kpi-label">📉 DÉPENSES (MOIS)</div><div class="kpi-value" id="totalExpense">0 FCFA</div></div>
+    <div class="kpi-card role-accountant"><div class="kpi-label">📊 BÉNÉFICE NET</div><div class="kpi-value" id="totalProfit">0 FCFA</div><div id="profitMargin" style="font-size:0.65rem"></div></div>
+    <div class="kpi-card"><div class="kpi-label">📦 VALEUR STOCK</div><div class="kpi-value" id="stockValue">0 FCFA</div><small id="stockAlert"></small></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="dashboard">📊 Tableau</div>
+    <div class="tab" data-tab="sales">📋 Ventes</div>
+    <div class="tab role-accountant" data-tab="expenses">📉 Dépenses</div>
+    <div class="tab" data-tab="clients">👥 Clients</div>
+    <div class="tab" data-tab="debts">💸 Dettes</div>
+    <div class="tab role-stock" data-tab="products">📦 Stocks</div>
+    <div class="tab role-admin" data-tab="employees">👔 Employés</div>
+    <div class="tab role-staff" data-tab="attendance">⏱️ Pointage</div>
+    <div class="tab role-admin" data-tab="commissions">💰 Commissions</div>
+    <div class="tab" data-tab="payments">💳 Paiements</div>
+    <div class="tab role-admin" data-tab="reports">📑 Rapports</div>
+    <div class="tab role-admin" data-tab="logs">📜 Audit</div>
+    <div class="tab role-admin" data-tab="settings">⚙️ Paramètres</div>
+    <div class="tab" data-tab="help">❓ Aide</div>
+  </div>
+
+  <div id="dashboard" class="tab-content active"><div class="panel"><div class="panel-header"><h3>📈 Évolution des ventes (7 jours)</h3></div><div class="chart-container"><canvas id="salesChart"></canvas></div></div><div class="panel role-accountant"><div class="panel-header"><h3>📊 Répartition des dépenses</h3></div><div class="chart-container"><canvas id="expenseChart"></canvas></div></div><div class="panel"><div class="panel-header"><h3>🏆 Top 3 produits (bénéfice)</h3></div><div id="topProducts"></div></div></div>
+  <div id="sales" class="tab-content"><div class="panel"><div class="panel-header"><h3>📋 Liste des ventes</h3><div><input type="text" id="searchSales" placeholder="🔍 Rechercher" style="width:120px"><button class="btn btn-primary" onclick="openSaleModal()">➕ Nouvelle Vente</button></div></div><div style="overflow-x:auto">\t<table><thead><tr><th>Date</th><th>Vendeur</th><th>Client</th><th>Articles</th><th>Total TTC</th><th>Statut</th><th>Action</th></tr></thead><tbody id="salesList"></tbody></table></div></div></div>
+  <div id="expenses" class="tab-content"><div class="panel"><div class="panel-header"><h3>📉 Liste des dépenses</h3><button class="btn btn-primary" onclick="openExpenseModal()">➕ Dépense</button></div><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Montant</th><th>Action</th></tr></thead><tbody id="expensesList"></tbody></table></div></div></div>
+  <div id="clients" class="tab-content"><div class="panel"><div class="panel-header"><h3>👥 Liste des clients</h3><button class="btn btn-primary" onclick="openClientModal()">➕ Nouveau Client</button></div><div id="clientsList"></div></div></div>
+  <div id="debts" class="tab-content"><div class="panel"><div class="panel-header"><h3>💸 Dettes clients (crédits impayés)</h3><button class="btn" onclick="checkOverdueDebts()">🔔 Vérifier rappels</button></div><div id="debtsList"></div></div></div>
+  <div id="products" class="tab-content"><div class="panel"><div class="panel-header"><h3>📦 Liste des produits</h3><div><button class="btn btn-primary" onclick="openProductModal()">➕ Produit</button><button class="btn" onclick="importProducts()">📂 Importer</button></div></div><div style="overflow-x:auto"><table><thead><tr><th>Produit</th><th>Prix achat</th><th>Prix vente HT</th><th>Marge</th><th>Stock</th><th>Action</th></tr></thead><tbody id="productsList"></tbody></table></div></div></div>
+  <div id="employees" class="tab-content"><div class="panel"><div class="panel-header"><h3>👔 Employés</h3><button class="btn btn-primary" onclick="openEmployeeModal()">➕ Employé</button></div><div id="employeesList"></div><div class="panel-header"><h3>📅 Planning hebdomadaire</h3></div><div id="schedule"></div></div><div class="panel"><div class="panel-header"><h3>🔑 Gestion des comptes vendeurs</h3><button class="btn btn-primary" onclick="openGeneratePasswordModal()">➕ Générer un compte</button></div><div id="sellerAccountsList"></div></div></div>
+  <div id="attendance" class="tab-content"><div class="panel"><div class="panel-header"><h3>⏱️ Pointage du personnel</h3></div><div id="attendanceStatus"></div><div id="clockActions"></div><h4>📅 Historique du mois</h4><div id="attendanceHistory"></div></div></div>
+  <div id="commissions" class="tab-content"><div class="panel"><div class="panel-header"><h3>💰 Commissions des vendeurs</h3><button class="btn btn-primary" onclick="configureCommissions()">⚙️ Configurer taux</button></div><div id="commissionRatesList"></div><h4>📊 Commissions du mois</h4><div id="monthlyCommissions"></div></div></div>
+  <div id="payments" class="tab-content"><div class="panel"><div class="panel-header"><h3>💳 Paiements Mobile</h3></div><div style="display:flex; gap:8px;"><div class="btn" onclick="initPayment('Orange Money')">📱 Orange Money</div><div class="btn" onclick="initPayment('MTN Mobile Money')">📱 MTN MoMo</div><div class="btn" onclick="initPayment('Wave')">💳 Wave</div></div><div id="paymentForm" style="display:none; margin-top:15px"><input type="number" id="paymentAmount" placeholder="Montant (FCFA)"><input type="text" id="paymentPhone" placeholder="Numéro"><button class="btn btn-primary" onclick="processPayment()">Payer</button><button class="btn" onclick="closePaymentForm()">Annuler</button></div><div><h4>Historique</h4><table><thead><tr><th>Date</th><th>Méthode</th><th>Montant</th></tr></thead><tbody id="paymentHistory"></tbody></table></div></div></div>
+  <div id="reports" class="tab-content"><div class="panel"><div class="panel-header"><h3>📊 Rapport des ventes par vendeur</h3></div><div class="form-group"><label>📅 Sélectionner une date</label><input type="date" id="reportDate"></div><button class="btn btn-primary" onclick="generateSellerReport()">Générer</button><div id="sellerReportResult"></div></div><div class="panel"><div class="panel-header"><h3>📊 Comparaison N vs N-1</h3></div><div id="comparison"></div></div><div class="panel"><div class="panel-header"><h3>🔮 Prévisions</h3></div><div id="forecast"></div></div></div>
+  <div id="logs" class="tab-content"><div class="panel"><div class="panel-header"><h3>📜 Journal d'activité (Audit Trail)</h3><button class="btn" onclick="exportLogs()">📤 Exporter logs</button></div><div id="logsList"></div></div></div>
+  <div id="settings" class="tab-content"><div class="panel"><div class="panel-header"><h3>⚙️ Paramètres</h3></div><div class="form-group"><label>🎨 Thème</label><select id="themeSelect"><option value="light">Clair</option><option value="dark">Sombre</option></select></div><div class="form-group"><label>🏪 Nom du commerce</label><input type="text" id="storeName"></div><div class="form-group"><label>📞 Téléphone</label><input type="text" id="storePhone"></div><div class="form-group"><label>⚠️ Seuil stock faible</label><input type="number" id="stockThreshold" value="5"></div><div class="form-group"><label>🎯 Objectif mensuel (FCFA)</label><input type="number" id="monthlyGoal"></div><div class="form-group"><label>💰 TVA (%)</label><input type="number" id="taxRate" step="0.1" value="0"></div><div class="form-group"><label>🌍 Devise par défaut</label><select id="baseCurrency"><option value="XAF">FCFA (XAF)</option><option value="EUR">Euro (EUR)</option><option value="USD">Dollar US (USD)</option></select></div><div class="form-group"><label>📈 Taux de change (1 XAF = ?)</label><input type="number" id="exchangeRate" step="0.0001"><button class="btn btn-sm" onclick="fetchExchangeRate()">🔄 Actualiser</button></div><div class="form-group"><label>🌐 Langue</label><select id="languageSelect"><option value="fr">Français</option><option value="en">English</option></select></div><div class="form-group"><label>⏰ Format horaire</label><select id="timeFormatSelect"><option value="24h">24h</option><option value="12h">12h</option></select></div><button class="btn btn-primary" onclick="syncWithCloud()" style="background:#2563eb;">🔄 Mise à jour (Cloud)</button><button class="btn btn-primary" id="saveSettingsBtn" onclick="saveSettings()">Enregistrer paramètres</button><button class="btn" onclick="exportAllData()">📤 Exporter données</button><button class="btn" onclick="importAllData()">📥 Importer données</button><div id="resetButtonContainer"></div></div></div>
+  <div id="help" class="tab-content"><div class="panel"><div class="panel-header"><h3>❓ Aide et documentation</h3></div>
+    <div class="help-card" onclick="showHelp('vente')"><strong>📖 Comment enregistrer une vente ?</strong><br>Cliquez sur l'onglet Ventes, puis "Nouvelle Vente". Sélectionnez le client, ajoutez les produits avec les quantités, choisissez le statut de paiement (Payé ou À crédit) et le mode de paiement. Validez. Une fois enregistrée, vous pouvez imprimer le reçu.</div>
+    <div class="help-card" onclick="showHelp('pointage')"><strong>⏱️ Comment pointer mes heures ?</strong><br>Rendez-vous dans l'onglet Pointage. Cliquez sur "Arrivée" le matin et "Départ" le soir. L'administrateur voit tous les pointages. Le pointage est obligatoire avant d'accéder aux autres fonctionnalités.</div>
+    <div class="help-card" onclick="showHelp('commission')"><strong>💰 Comment sont calculées les commissions ?</strong><br>Les commissions sont basées sur le chiffre d'affaires mensuel des vendeurs. Vous pouvez configurer les taux dans l'onglet Commissions (ex: global:5, Jean:10). Le calcul est automatique chaque mois.</div>
+    <div class="help-card" onclick="showHelp('credit')"><strong>💸 Gestion des crédits clients</strong><br>Lors d'une vente, choisissez "À crédit". Le montant dû apparaît dans l'onglet Dettes. Vous pouvez enregistrer des remboursements partiels. Les rappels automatiques s'affichent après 30 jours.</div>
+    <div class="help-card" onclick="showHelp('stock')"><strong>📦 Gestion des stocks</strong><br>Les produits sont suivis en temps réel. Le stock diminue automatiquement lors des ventes. Vous pouvez définir un seuil d'alerte dans les paramètres.</div>
+    <div class="help-card" onclick="showHelp('multi')"><strong>🔄 Synchronisation multi-appareils</strong><br>Les données sont automatiquement synchronisées toutes les 5 minutes et au chargement de la page. Utilisez le bouton "Synchro" pour forcer une mise à jour. Tous les utilisateurs partagent les mêmes données.</div>
+  </div></div>
+</div>
+
+<!-- MODALS -->
+<div id="saleModal" class="modal"><div class="modal-content"><h3>➕ Nouvelle vente</h3><div class="form-group"><label>👤 Client</label><select id="saleClient"></select></div><div id="productLinesContainer"><div class="product-line"><select class="productSelect" style="flex:2"></select><input type="number" class="productQty" value="1" min="1" style="flex:1"><button type="button" class="btn btn-danger btn-sm removeLine" style="display:none;">✖️</button></div></div><button type="button" class="btn" onclick="addProductLine()">➕ Ajouter un article</button><div class="form-group"><label>💳 Statut</label><div style="display:flex; gap:10px;"><button type="button" class="btn btn-primary" id="statusPaidBtn" onclick="setSaleStatus('paid')">✅ Payé</button><button type="button" class="btn btn-danger" id="statusUnpaidBtn" onclick="setSaleStatus('unpaid')">❌ Non payé (Crédit)</button></div><input type="hidden" id="saleStatus" value="paid"></div><div class="form-group"><label>💵 Mode paiement</label><select id="salePayment"><option>Espèces</option><option>Orange Money</option><option>MTN MoMo</option></select></div><div><strong>Total HT : </strong><span id="saleTotalHT">0 FCFA</span> | <strong>TVA (<span id="taxRateDisplay">0</span>%) : </strong><span id="saleTax">0 FCFA</span> | <strong>TTC : </strong><span id="saleTotalTTC">0 FCFA</span></div><button class="btn btn-primary" onclick="saveSale()">💾 Enregistrer</button><button class="btn" onclick="closeModal('saleModal')">Annuler</button></div></div>
+<div id="paymentModal" class="modal"><div class="modal-content"><h3>💵 Remboursement partiel</h3><input type="hidden" id="repaySaleId"><div class="form-group"><label>Montant à rembourser (FCFA)</label><input type="number" id="repayAmount" step="1" min="1"></div><div class="form-group"><label>Date du paiement</label><input type="date" id="repayDate"></div><button class="btn btn-primary" onclick="recordPartialPayment()">Enregistrer</button><button class="btn" onclick="closeModal('paymentModal')">Annuler</button></div></div>
+<div id="expenseModal" class="modal"><div class="modal-content"><h3>➕ Nouvelle dépense</h3><div class="form-group"><label>Date</label><input type="date" id="expenseDate"></div><div class="form-group"><label>Description</label><input type="text" id="expenseDesc"></div><div class="form-group"><label>Catégorie</label><select id="expenseCat"><option>Achat stock</option><option>Transport</option><option>Loyer</option><option>Salaire</option><option>Autre</option></select></div><div class="form-group"><label>Montant (FCFA)</label><input type="number" id="expenseAmount"></div><button class="btn btn-primary" onclick="saveExpense()">Enregistrer</button><button class="btn" onclick="closeModal('expenseModal')">Annuler</button></div></div>
+<div id="clientModal" class="modal"><div class="modal-content"><h3>➕ Nouveau client</h3><div class="form-group"><label>Nom</label><input type="text" id="clientName"></div><div class="form-group"><label>Téléphone</label><input type="text" id="clientPhone"></div><div class="form-group"><label>Email</label><input type="email" id="clientEmail"></div><button class="btn btn-primary" onclick="saveClient()">Enregistrer</button><button class="btn" onclick="closeModal('clientModal')">Annuler</button></div></div>
+<div id="productModal" class="modal"><div class="modal-content"><h3>➕ Nouveau produit</h3><div class="form-group"><label>Nom</label><input type="text" id="productName"></div><div class="form-group"><label>Prix achat (FCFA)</label><input type="number" id="productBuyPrice"></div><div class="form-group"><label>Prix vente HT (FCFA)</label><input type="number" id="productSellPrice"></div><div class="form-group"><label>Stock</label><input type="number" id="productStock" value="0"></div><button class="btn btn-primary" onclick="saveProduct()">Enregistrer</button><button class="btn" onclick="closeModal('productModal')">Annuler</button></div></div>
+<div id="employeeModal" class="modal"><div class="modal-content"><h3>➕ Nouvel employé</h3><div class="form-group"><label>Nom</label><input type="text" id="employeeName"></div><div class="form-group"><label>Poste</label><select id="employeeRole"><option>Vendeur</option><option>Comptable</option><option>Magasinier</option><option>Manager</option></select></div><div class="form-group"><label>Salaire mensuel (FCFA)</label><input type="number" id="employeeSalary"></div><div class="form-group"><label>Jours de travail</label><select id="employeeDays" multiple><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option><option>Samedi</option></select></div><button class="btn btn-primary" onclick="saveEmployee()">Enregistrer</button><button class="btn" onclick="closeModal('employeeModal')">Annuler</button></div></div>
+<div id="profileModal" class="modal"><div class="modal-content"><h3>🔐 Connexion</h3><div class="form-group"><label>Rôle</label><select id="loginRole"><option value="admin">Administrateur</option><option value="seller">Vendeur</option><option value="stock_manager">Magasinier</option><option value="accountant">Comptable</option></select></div><div class="form-group"><label>Mot de passe</label><input type="password" id="loginPassword" placeholder="Mot de passe"></div><button class="btn btn-primary" onclick="login()">Se connecter</button><button class="btn" onclick="closeModal('profileModal')">Annuler</button></div></div>
+<div id="generatePasswordModal" class="modal"><div class="modal-content"><h3>🔑 Générer un compte vendeur</h3><div class="form-group"><label>Nom de l'employé</label><input type="text" id="newSellerName"></div><div class="form-group"><label>Poste</label><select id="newSellerRole"><option value="seller">Vendeur</option><option value="accountant">Comptable</option><option value="stock_manager">Magasinier</option></select></div><div class="form-group"><label>Mot de passe (optionnel)</label><input type="text" id="newSellerPassword" placeholder="Laissez vide pour auto-générer"></div><button class="btn btn-primary" onclick="generateSellerAccount()">Générer</button><button class="btn" onclick="closeModal('generatePasswordModal')">Annuler</button></div></div>
+<div id="receiptModal" class="modal"><div class="modal-content receipt-print" id="receiptContent"></div></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js",
+    "firebase/analytics": "https://www.gstatic.com/firebasejs/12.11.0/firebase-analytics.js"
+  }
+}
+</script>
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "firebase/firestore";
+import { getAnalytics } from "firebase/analytics";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCMio_ib-m_g8vDn2MOYnI4ruM7Qe61PFw",
+  authDomain: "xpress-business.firebaseapp.com",
+  projectId: "xpress-business",
+  storageBucket: "xpress-business.firebasestorage.app",
+  messagingSenderId: "962295899093",
+  appId: "1:962295899093:web:ecd89493aeb14400cd135c",
+  measurementId: "G-RSYF1YBLVW"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const analytics = getAnalytics(app);
+
+// Références Firestore
+const collections = {
+  products: collection(db, "products"),
+  sales: collection(db, "sales"),
+  expenses: collection(db, "expenses"),
+  clients: collection(db, "clients"),
+  employees: collection(db, "employees"),
+  attendance: collection(db, "attendance"),
+  commissions: collection(db, "commissions"),
+  logs: collection(db, "logs"),
+  payments: collection(db, "payments"),
+  sellerAccounts: collection(db, "sellerAccounts"),
+  settings: doc(db, "settings", "data")
+};
+
+// Données locales
+let sales = JSON.parse(localStorage.getItem('sales')) || [];
+let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+let products = JSON.parse(localStorage.getItem('products')) || [
+  { id: 1, name: "Cube Standard", buyPrice: 500, sellPrice: 1000, stock: 48 },
+  { id: 2, name: "Cube Premium", buyPrice: 1200, sellPrice: 2500, stock: 29 }
+];
+let clients = JSON.parse(localStorage.getItem('clients')) || [
+  { id: 1, name: "Jean", phone: "691234567", email: "jean@email.com" },
+  { id: 2, name: "Marie", phone: "698765432", email: "marie@email.com" }
+];
+let employees = JSON.parse(localStorage.getItem('employees')) || [];
+let attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+let commissionRates = JSON.parse(localStorage.getItem('commissionRates')) || {};
+let activityLogs = JSON.parse(localStorage.getItem('activityLogs')) || [];
+let payments = JSON.parse(localStorage.getItem('payments')) || [];
+let sellerAccounts = JSON.parse(localStorage.getItem('sellerAccounts')) || [];
+let currentUser = JSON.parse(localStorage.getItem('currentUser')) || { role: "admin", name: "Administrateur" };
+let storeInfo = JSON.parse(localStorage.getItem('storeInfo')) || { name: "Business Expert", phone: "6XX XX XX XX" };
+let monthlyGoal = parseInt(localStorage.getItem('monthlyGoal')) || 100000;
+let stockThreshold = parseInt(localStorage.getItem('stockThreshold')) || 5;
+let language = localStorage.getItem('language') || 'fr';
+let timeFormat = localStorage.getItem('timeFormat') || '24h';
+let taxRate = parseFloat(localStorage.getItem('taxRate')) || 0;
+let baseCurrency = localStorage.getItem('baseCurrency') || 'XAF';
+let exchangeRate = parseFloat(localStorage.getItem('exchangeRate')) || 1;
+
+const ADMIN_PASSWORD = "Admin@2026";
+let salesChart, expenseChart;
+let currentPaymentMethod = null;
+let isLocalUpdate = false;
+
+// Fonctions utilitaires
+function formatCurrency(amount) {
+  if (baseCurrency === 'XAF') return amount.toLocaleString('fr-FR') + " FCFA";
+  let converted = amount * (baseCurrency === 'EUR' ? exchangeRate : 1 / exchangeRate);
+  return converted.toLocaleString('fr-FR') + " " + baseCurrency;
+}
+function formatDateOnly(dateStr) { let d = new Date(dateStr); return d.toLocaleDateString('fr-FR'); }
+function updateDateTime() { let now = new Date(); document.getElementById("currentDateTime").innerHTML = now.toLocaleString(); }
+function logActivity(action, details) {
+  const entry = { id: Date.now(), date: new Date().toISOString(), user: currentUser.name, role: currentUser.role, action, details };
+  activityLogs.unshift(entry);
+  localStorage.setItem('activityLogs', JSON.stringify(activityLogs));
+  renderLogs();
+}
+
+async function saveAll() {
+  // Sauvegarde locale
+  localStorage.setItem('sales', JSON.stringify(sales));
+  localStorage.setItem('expenses', JSON.stringify(expenses));
+  localStorage.setItem('products', JSON.stringify(products));
+  localStorage.setItem('clients', JSON.stringify(clients));
+  localStorage.setItem('employees', JSON.stringify(employees));
+  localStorage.setItem('attendance', JSON.stringify(attendance));
+  localStorage.setItem('commissionRates', JSON.stringify(commissionRates));
+  localStorage.setItem('activityLogs', JSON.stringify(activityLogs));
+  localStorage.setItem('payments', JSON.stringify(payments));
+  localStorage.setItem('sellerAccounts', JSON.stringify(sellerAccounts));
+  localStorage.setItem('taxRate', taxRate);
+  localStorage.setItem('baseCurrency', baseCurrency);
+  localStorage.setItem('exchangeRate', exchangeRate);
+
+  // Mise à jour interface
+  computeKPIs();
+  renderSales();
+  renderExpenses();
+  renderProducts();
+  renderClients();
+  renderEmployees();
+  renderPayments();
+  renderTopProducts();
+  renderSellerAccounts();
+  renderDebts();
+  renderAttendance();
+  renderCommissions();
+  renderLogs();
+  updateCharts();
+  generateComparison();
+  generateForecast();
+  refreshSelectors();
+
+  // Envoi vers Firestore (tous les utilisateurs)
+  isLocalUpdate = true;
+  try {
+    await setDoc(doc(db, "products", "data"), { list: products }).catch(console.error);
+    await setDoc(doc(db, "sales", "data"), { list: sales }).catch(console.error);
+    await setDoc(doc(db, "expenses", "data"), { list: expenses }).catch(console.error);
+    await setDoc(doc(db, "clients", "data"), { list: clients }).catch(console.error);
+    await setDoc(doc(db, "employees", "data"), { list: employees }).catch(console.error);
+    await setDoc(doc(db, "attendance", "data"), { list: attendance }).catch(console.error);
+    await setDoc(doc(db, "commissions", "data"), { list: commissionRates }).catch(console.error);
+    await setDoc(doc(db, "logs", "data"), { list: activityLogs }).catch(console.error);
+    await setDoc(doc(db, "payments", "data"), { list: payments }).catch(console.error);
+    await setDoc(doc(db, "sellerAccounts", "data"), { list: sellerAccounts }).catch(console.error);
+    await setDoc(collections.settings, { storeInfo, monthlyGoal, stockThreshold, language, timeFormat, taxRate, baseCurrency, exchangeRate }).catch(console.error);
+  } finally {
+    isLocalUpdate = false;
+  }
+}
+
+// Listeners temps réel
+function startFirestoreListeners() {
+  onSnapshot(collections.products, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { products = snapshot.data().list; localStorage.setItem('products', JSON.stringify(products)); refreshAll(); } });
+  onSnapshot(collections.sales, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { sales = snapshot.data().list; localStorage.setItem('sales', JSON.stringify(sales)); refreshAll(); } });
+  onSnapshot(collections.expenses, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { expenses = snapshot.data().list; localStorage.setItem('expenses', JSON.stringify(expenses)); refreshAll(); } });
+  onSnapshot(collections.clients, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { clients = snapshot.data().list; localStorage.setItem('clients', JSON.stringify(clients)); refreshAll(); } });
+  onSnapshot(collections.employees, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { employees = snapshot.data().list; localStorage.setItem('employees', JSON.stringify(employees)); refreshAll(); } });
+  onSnapshot(collections.attendance, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { attendance = snapshot.data().list; localStorage.setItem('attendance', JSON.stringify(attendance)); refreshAll(); } });
+  onSnapshot(collections.commissions, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { commissionRates = snapshot.data().list; localStorage.setItem('commissionRates', JSON.stringify(commissionRates)); refreshAll(); } });
+  onSnapshot(collections.logs, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { activityLogs = snapshot.data().list; localStorage.setItem('activityLogs', JSON.stringify(activityLogs)); refreshAll(); } });
+  onSnapshot(collections.payments, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { payments = snapshot.data().list; localStorage.setItem('payments', JSON.stringify(payments)); refreshAll(); } });
+  onSnapshot(collections.sellerAccounts, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { sellerAccounts = snapshot.data().list; localStorage.setItem('sellerAccounts', JSON.stringify(sellerAccounts)); refreshAll(); } });
+  onSnapshot(collections.settings, (snapshot) => { if (!isLocalUpdate && snapshot.exists()) { const s = snapshot.data(); storeInfo = s.storeInfo || storeInfo; monthlyGoal = s.monthlyGoal || monthlyGoal; stockThreshold = s.stockThreshold || stockThreshold; language = s.language || language; timeFormat = s.timeFormat || timeFormat; taxRate = s.taxRate || taxRate; baseCurrency = s.baseCurrency || baseCurrency; exchangeRate = s.exchangeRate || exchangeRate; refreshAll(); } });
+}
+
+function refreshAll() {
+  computeKPIs();
+  renderSales();
+  renderExpenses();
+  renderProducts();
+  renderClients();
+  renderEmployees();
+  renderPayments();
+  renderTopProducts();
+  renderSellerAccounts();
+  renderDebts();
+  renderAttendance();
+  renderCommissions();
+  renderLogs();
+  updateCharts();
+  generateComparison();
+  generateForecast();
+  refreshSelectors();
+}
+
+function refreshSelectors() {
+  let clientSelect = document.getElementById("saleClient");
+  if (clientSelect) clientSelect.innerHTML = "<option>Client occasionnel</option>" + clients.map(c => `<option>${c.name}</option>`).join("");
+  document.querySelectorAll('.productSelect').forEach(select => {
+    let current = select.value;
+    select.innerHTML = products.map(p => `<option value="${p.id}">${p.name} - ${formatCurrency(p.sellPrice)} (Stock: ${p.stock})</option>`).join("");
+    if (current) select.value = current;
+  });
+  updateSaleTotal();
+}
+
+function updateSaleTotal() {
+  let ht = 0;
+  document.querySelectorAll('.product-line').forEach(line => {
+    let pid = Number(line.querySelector('.productSelect').value);
+    let qty = parseInt(line.querySelector('.productQty').value) || 0;
+    let p = products.find(p => p.id === pid);
+    if (p && qty > 0) ht += p.sellPrice * qty;
+  });
+  let tax = ht * taxRate / 100;
+  let ttc = ht + tax;
+  document.getElementById("saleTotalHT").innerText = formatCurrency(ht);
+  document.getElementById("saleTax").innerText = formatCurrency(tax);
+  document.getElementById("saleTotalTTC").innerText = formatCurrency(ttc);
+  document.getElementById("taxRateDisplay").innerText = taxRate;
+}
+
+function addProductLine() {
+  let container = document.getElementById("productLinesContainer");
+  let newLine = document.createElement('div');
+  newLine.className = "product-line";
+  newLine.innerHTML = `<select class="productSelect" style="flex:2"></select><input type="number" class="productQty" value="1" min="1" style="flex:1"><button type="button" class="btn btn-danger btn-sm removeLine">✖️</button>`;
+  container.appendChild(newLine);
+  let select = newLine.querySelector('.productSelect');
+  select.innerHTML = products.map(p => `<option value="${p.id}">${p.name} - ${formatCurrency(p.sellPrice)} (Stock: ${p.stock})</option>`).join("");
+  select.addEventListener('change', updateSaleTotal);
+  newLine.querySelector('.productQty').addEventListener('input', updateSaleTotal);
+  newLine.querySelector('.removeLine').addEventListener('click', function () {
+    if (document.querySelectorAll('.product-line').length > 1) {
+      newLine.remove();
+      updateSaleTotal();
+    } else alert("Conservez au moins une ligne.");
+  });
+  updateSaleTotal();
+}
+
+window.openSaleModal = function () {
+  refreshSelectors();
+  let container = document.getElementById("productLinesContainer");
+  container.innerHTML = '';
+  let firstLine = document.createElement('div');
+  firstLine.className = "product-line";
+  firstLine.innerHTML = `<select class="productSelect" style="flex:2"></select><input type="number" class="productQty" value="1" min="1" style="flex:1"><button type="button" class="btn btn-danger btn-sm removeLine" style="display:none;">✖️</button>`;
+  container.appendChild(firstLine);
+  let select = firstLine.querySelector('.productSelect');
+  select.innerHTML = products.map(p => `<option value="${p.id}">${p.name} - ${formatCurrency(p.sellPrice)} (Stock: ${p.stock})</option>`).join("");
+  select.addEventListener('change', updateSaleTotal);
+  firstLine.querySelector('.productQty').addEventListener('input', updateSaleTotal);
+  updateSaleTotal();
+  document.getElementById("saleModal").style.display = "flex";
+};
+
+function setSaleStatus(status) {
+  document.getElementById("saleStatus").value = status;
+  const paidBtn = document.getElementById("statusPaidBtn");
+  const unpaidBtn = document.getElementById("statusUnpaidBtn");
+  if (status === 'paid') {
+    paidBtn.classList.add("btn-primary");
+    paidBtn.classList.remove("btn-danger");
+    unpaidBtn.classList.add("btn-danger");
+    unpaidBtn.classList.remove("btn-primary");
+  } else {
+    unpaidBtn.classList.add("btn-primary");
+    unpaidBtn.classList.remove("btn-danger");
+    paidBtn.classList.add("btn-danger");
+    paidBtn.classList.remove("btn-primary");
+  }
+}
+window.setSaleStatus = setSaleStatus;
+
+window.saveSale = function () {
+  let client = document.getElementById("saleClient").value;
+  let status = document.getElementById("saleStatus").value;
+  let paymentMethod = document.getElementById("salePayment").value;
+  let items = [];
+  let lines = document.querySelectorAll('.product-line');
+  for (let line of lines) {
+    let pid = Number(line.querySelector('.productSelect').value);
+    let qty = parseInt(line.querySelector('.productQty').value);
+    if (isNaN(pid) || !pid) continue;
+    let product = products.find(p => p.id === pid);
+    if (!product) { alert("Produit non trouvé"); return; }
+    if (qty <= 0) { alert("Quantité invalide"); return; }
+    if (product.stock < qty) { alert(`Stock insuffisant pour ${product.name}`); return; }
+    items.push({ productId: product.id, productName: product.name, qty, price: product.sellPrice, totalHT: product.sellPrice * qty });
+    product.stock -= qty;
+  }
+  if (items.length === 0) { alert("Aucun article"); return; }
+  let htTotal = items.reduce((s, i) => s + i.totalHT, 0);
+  let tax = htTotal * taxRate / 100;
+  let ttc = htTotal + tax;
+  let newSale = {
+    id: Date.now(),
+    date: new Date().toISOString().slice(0,10),
+    client: client || "Client occasionnel",
+    items: items,
+    totalHT: htTotal,
+    tax: tax,
+    totalTTC: ttc,
+    status: status,
+    paymentMethod: paymentMethod,
+    seller: currentUser.name,
+    remaining: status === "unpaid" ? ttc : 0,
+    payments: []
+  };
+  sales.unshift(newSale);
+  logActivity("VENTE", `Vente #${newSale.id} de ${formatCurrency(ttc)}`);
+  saveAll();
+  closeModal('saleModal');
+  if (status === "paid") printReceipt(newSale.id);
+  else alert(`Vente à crédit enregistrée. Reste dû : ${formatCurrency(ttc)}`);
+};
+
+function printReceipt(id) {
+  let sale = sales.find(s => s.id === id);
+  if (!sale) return;
+  let itemsHtml = sale.items.map(i => `<tr><td>${i.productName}</td><td>${i.qty}</td><td>${formatCurrency(i.price)}</td><td>${formatCurrency(i.totalHT)}</td></tr>`).join('');
+  let receipt = `
+    <div style="text-align:center">
+      <h3>🏪 ${storeInfo.name}</h3>
+      <p>Tel: ${storeInfo.phone}</p>
+      <hr>
+      <p><strong>REÇU N° ${sale.id}</strong></p>
+      <p>Date: ${formatDateOnly(sale.date)}</p>
+      <p>Vendeur: ${sale.seller}</p>
+      <p>Client: ${sale.client}</p>
+      <table style="width:100%; margin:10px 0"><thead><tr><th>Produit</th><th>Qté</th><th>Prix unit.</th><th>Total HT</th></tr></thead><tbody>${itemsHtml}</tbody><tfoot><tr><td colspan="3"><strong>Total HT</strong></td><td><strong>${formatCurrency(sale.totalHT)}</strong></td></tr><tr><td colspan="3"><strong>TVA (${taxRate}%)</strong></td><td><strong>${formatCurrency(sale.tax)}</strong></td></tr><tr><td colspan="3"><strong>TOTAL TTC</strong></td><td><strong>${formatCurrency(sale.totalTTC)}</strong></td></tr></tfoot></table>
+      <p>Paiement: ${sale.paymentMethod}</p>
+      <p>Statut: ${sale.status === 'paid' ? 'Payé' : (sale.remaining > 0 ? `À crédit (reste ${formatCurrency(sale.remaining)})` : 'Payé')}</p>
+      <hr>
+      <p>Merci de votre visite !</p>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer</button>
+      <button class="btn" onclick="closeModal('receiptModal')">Fermer</button>
+    </div>
+  `;
+  document.getElementById("receiptContent").innerHTML = receipt;
+  document.getElementById("receiptModal").style.display = "flex";
+}
+
+window.openRepaymentModal = function (saleId) {
+  const sale = sales.find(s => s.id === saleId);
+  if (!sale || sale.status !== "unpaid") return;
+  document.getElementById("repaySaleId").value = saleId;
+  document.getElementById("repayAmount").value = "";
+  document.getElementById("repayDate").value = new Date().toISOString().slice(0,10);
+  document.getElementById("paymentModal").style.display = "flex";
+};
+
+window.recordPartialPayment = function () {
+  const saleId = Number(document.getElementById("repaySaleId").value);
+  const sale = sales.find(s => s.id === saleId);
+  if (!sale) return;
+  let amount = parseFloat(document.getElementById("repayAmount").value);
+  let date = document.getElementById("repayDate").value;
+  if (isNaN(amount) || amount <= 0) { alert("Montant invalide"); return; }
+  if (amount > sale.remaining) { alert("Montant dépasse le solde dû"); return; }
+  sale.remaining -= amount;
+  if (!sale.payments) sale.payments = [];
+  sale.payments.push({ date, amount });
+  if (sale.remaining <= 0) {
+    sale.status = "paid";
+    sale.remaining = 0;
+  }
+  logActivity("REMBOURSEMENT", `Remboursement de ${formatCurrency(amount)} sur vente #${saleId}`);
+  saveAll();
+  closeModal('paymentModal');
+  alert(`Paiement enregistré. Reste dû : ${formatCurrency(sale.remaining)}`);
+};
+
+// Pointage
+window.checkIn = function() {
+  const now = new Date();
+  const date = now.toISOString().slice(0,10);
+  const time = now.toLocaleTimeString('fr-FR', { hour12: false });
+  attendance.push({ id: Date.now(), date, userId: currentUser.name, checkIn: time, checkOut: null });
+  logActivity("POINTAGE", `${currentUser.name} a pointé à ${time}`);
+  saveAll();
+  renderAttendance();
+  enforceAttendanceRedirect();
+};
+window.checkOut = function() {
+  const now = new Date();
+  const date = now.toISOString().slice(0,10);
+  const time = now.toLocaleTimeString('fr-FR', { hour12: false });
+  let record = attendance.find(a => a.date === date && a.userId === currentUser.name && !a.checkOut);
+  if (record) {
+    record.checkOut = time;
+    logActivity("POINTAGE", `${currentUser.name} a quitté à ${time}`);
+    saveAll();
+  } else alert("Aucune arrivée enregistrée aujourd'hui.");
+  renderAttendance();
+};
+
+function renderAttendance() {
+  const today = new Date().toISOString().slice(0,10);
+  if (currentUser.role === "admin") {
+    const month = new Date().toISOString().slice(0,7);
+    let html = `<table><tr><th>Employé</th><th>Date</th><th>Arrivée</th><th>Départ</th><th>Heures</th></tr>`;
+    const employeesList = employees.map(e => e.name);
+    const monthRecords = attendance.filter(a => a.date.startsWith(month));
+    for (let emp of employeesList) {
+      const empRecords = monthRecords.filter(r => r.userId === emp);
+      if (empRecords.length === 0) html += `<tr><td>${emp}</td><td colspan="4">Aucun pointage ce mois</td></tr>`;
+      else {
+        empRecords.forEach(rec => {
+          let hours = 0;
+          if (rec.checkIn && rec.checkOut) {
+            let start = new Date(`${rec.date}T${rec.checkIn}`);
+            let end = new Date(`${rec.date}T${rec.checkOut}`);
+            hours = (end - start) / 3600000;
+          }
+          html += `<tr><td>${emp}</td><td>${rec.date}</td><td>${rec.checkIn || '-'}</td><td>${rec.checkOut || '-'}</td><td>${hours.toFixed(2)}h</td></tr>`;
+        });
+      }
+    }
+    html += "</table>";
+    document.getElementById("attendanceHistory").innerHTML = html;
+    document.getElementById("attendanceStatus").innerHTML = `<div class="attendance-row"><strong>Mode admin : affichage de tous les employés</strong></div>`;
+    document.getElementById("clockActions").innerHTML = "";
+    return;
+  }
+  // Non-admin
+  let currentRecord = attendance.find(a => a.date === today && a.userId === currentUser.name);
+  let statusHtml = `<div class="attendance-row"><strong>Statut aujourd'hui :</strong> `;
+  if (currentRecord && currentRecord.checkIn && !currentRecord.checkOut) statusHtml += `🟢 Pointé à ${currentRecord.checkIn} (pas encore sorti)`;
+  else if (currentRecord && currentRecord.checkIn && currentRecord.checkOut) statusHtml += `✅ Terminé - ${currentRecord.checkIn} → ${currentRecord.checkOut}`;
+  else statusHtml += `❌ Non pointé`;
+  statusHtml += `</div>`;
+  let actionsHtml = `<div class="attendance-row">`;
+  if (!currentRecord || !currentRecord.checkIn) actionsHtml += `<button class="btn btn-primary" onclick="checkIn()">🟢 Arrivée</button>`;
+  else if (currentRecord.checkIn && !currentRecord.checkOut) actionsHtml += `<button class="btn btn-danger" onclick="checkOut()">🔴 Départ</button>`;
+  actionsHtml += `</div>`;
+  document.getElementById("attendanceStatus").innerHTML = statusHtml;
+  document.getElementById("clockActions").innerHTML = actionsHtml;
+  let month = new Date().toISOString().slice(0,7);
+  let monthRecords = attendance.filter(a => a.date.startsWith(month) && a.userId === currentUser.name);
+  let html = "<table><tr><th>Date</th><th>Arrivée</th><th>Départ</th><th>Heures</th></tr>";
+  monthRecords.forEach(rec => {
+    let hours = 0;
+    if (rec.checkIn && rec.checkOut) {
+      let start = new Date(`${rec.date}T${rec.checkIn}`);
+      let end = new Date(`${rec.date}T${rec.checkOut}`);
+      hours = (end - start) / 3600000;
+    }
+    html += `<tr><td>${rec.date}</td><td>${rec.checkIn || '-'}</td><td>${rec.checkOut || '-'}</td><td>${hours.toFixed(2)}h</td></tr>`;
+  });
+  html += "</table>";
+  document.getElementById("attendanceHistory").innerHTML = html;
+}
+
+function isClockedInToday() {
+  const today = new Date().toISOString().slice(0,10);
+  return attendance.some(a => a.date === today && a.userId === currentUser.name && a.checkIn);
+}
+function enforceAttendanceRedirect() {
+  if (currentUser.role === "admin") return true;
+  if (!isClockedInToday()) {
+    let warningDiv = document.querySelector(".attendance-warning");
+    if (!warningDiv) {
+      warningDiv = document.createElement("div");
+      warningDiv.className = "attendance-warning";
+      warningDiv.innerHTML = `<span>⚠️ Vous devez pointer votre arrivée avant d'utiliser l'application.</span>
+        <button class="btn btn-primary btn-sm" onclick="document.querySelector('.tab[data-tab=\\'attendance\\']').click();">Aller au pointage</button>`;
+      const container = document.querySelector(".container");
+      container.insertBefore(warningDiv, container.firstChild);
+    }
+    const activeTab = document.querySelector(".tab.active");
+    if (activeTab && activeTab.getAttribute("data-tab") !== "attendance") {
+      document.querySelector('.tab[data-tab="attendance"]').click();
+    }
+    return false;
+  } else {
+    const existing = document.querySelector(".attendance-warning");
+    if (existing) existing.remove();
+    return true;
+  }
+}
+
+const originalTabClickHandler = (tab) => {
+  tab.onclick = () => {
+    if (currentUser.role !== "admin" && !isClockedInToday() && tab.getAttribute("data-tab") !== "attendance") {
+      alert("Veuillez d'abord pointer votre arrivée dans l'onglet Pointage.");
+      return;
+    }
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.getAttribute('data-tab')).classList.add('active');
+    if (tab.getAttribute('data-tab') === "dashboard") { updateCharts(); renderTopProducts(); }
+    if (tab.getAttribute('data-tab') === "reports") { generateComparison(); generateForecast(); }
+  };
+};
+document.querySelectorAll('.tab').forEach(tab => originalTabClickHandler(tab));
+
+function renderLogs() {
+  let html = "";
+  activityLogs.slice(0,100).forEach(log => {
+    const isDeletion = log.action === "SUPPRESSION" || (log.details && (log.details.toLowerCase().includes("supprim") || log.details.toLowerCase().includes("delete")));
+    const extraClass = isDeletion ? "red" : "";
+    html += `<div class="log-entry ${extraClass}">[${new Date(log.date).toLocaleString()}] ${log.user} (${log.role}) : ${log.action} - ${log.details}</div>`;
+  });
+  document.getElementById("logsList").innerHTML = html || "<p>Aucun log.</p>";
+}
+
+// Commissions
+function computeMonthlyCommission() {
+  const month = new Date().toISOString().slice(0,7);
+  const monthlySales = sales.filter(s => s.date.startsWith(month) && s.status === "paid");
+  let sellerTotals = {};
+  monthlySales.forEach(sale => { sellerTotals[sale.seller] = (sellerTotals[sale.seller] || 0) + sale.totalTTC; });
+  let commissions = {};
+  for (let seller in sellerTotals) {
+    let rate = commissionRates[seller] || commissionRates.global || 0;
+    commissions[seller] = sellerTotals[seller] * rate / 100;
+  }
+  return commissions;
+}
+function renderCommissions() {
+  let ratesHtml = "<div><strong>Taux de commission :</strong><ul>";
+  for (let key in commissionRates) ratesHtml += `<li>${key === 'global' ? 'Par défaut' : key} : ${commissionRates[key]}%</li>`;
+  ratesHtml += "</ul></div>";
+  document.getElementById("commissionRatesList").innerHTML = ratesHtml;
+  let commissions = computeMonthlyCommission();
+  let html = "<table><tr><th>Vendeur</th><th>Chiffre d'affaires (mois)</th><th>Commission</th></tr>";
+  for (let seller in commissions) {
+    let salesAmount = sales.filter(s => s.seller === seller && s.date.startsWith(new Date().toISOString().slice(0,7))).reduce((a,b)=>a+b.totalTTC,0);
+    html += `<tr><td>${seller}</td><td>${formatCurrency(salesAmount)}</td><td>${formatCurrency(commissions[seller])}</td></tr>`;
+  }
+  html += "</table>";
+  document.getElementById("monthlyCommissions").innerHTML = html;
+}
+window.configureCommissions = function () {
+  let rates = prompt("Entrez les taux de commission (ex: global:5, Jean:10)", Object.entries(commissionRates).map(([k,v])=>`${k}:${v}`).join(","));
+  if (rates) {
+    let newRates = {};
+    rates.split(",").forEach(part => { let [key, val] = part.split(":"); if (key && val) newRates[key.trim()] = parseFloat(val); });
+    commissionRates = newRates;
+    logActivity("COMMISSION", "Modification des taux de commission");
+    saveAll();
+  }
+};
+
+// Permissions
+function hasPermission(action) {
+  const role = currentUser.role;
+  if (role === "admin") return true;
+  if (role === "seller") return ['view_sales', 'create_sale', 'view_attendance', 'clock_in_out'].includes(action);
+  if (role === "stock_manager") return ['view_products', 'edit_products', 'import_products'].includes(action);
+  if (role === "accountant") return ['view_expenses', 'create_expense', 'view_reports'].includes(action);
+  return false;
+}
+function applyUserRestrictions() {
+  const role = currentUser.role;
+  document.querySelectorAll('.role-admin').forEach(el => el.style.display = role === "admin" ? "inline-block" : "none");
+  document.querySelectorAll('.role-accountant').forEach(el => el.style.display = (role === "admin" || role === "accountant") ? "inline-block" : "none");
+  document.querySelectorAll('.role-stock').forEach(el => el.style.display = (role === "admin" || role === "stock_manager") ? "inline-block" : "none");
+  document.querySelectorAll('.role-staff').forEach(el => el.style.display = (role === "admin" || role === "seller") ? "inline-block" : "none");
+  if (role !== "admin") {
+    document.getElementById("saveSettingsBtn")?.setAttribute("disabled", "disabled");
+    document.getElementById("resetButtonContainer").innerHTML = '';
+  } else {
+    document.getElementById("saveSettingsBtn")?.removeAttribute("disabled");
+    document.getElementById("resetButtonContainer").innerHTML = '<button class="btn btn-danger" onclick="resetAllData()">⚠️ Réinitialiser tout</button>';
+  }
+}
+
+window.login = function () {
+  let role = document.getElementById("loginRole").value;
+  let pwd = document.getElementById("loginPassword").value;
+  if (role === "admin" && pwd === ADMIN_PASSWORD) {
+    currentUser = { role: "admin", name: "Administrateur" };
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    document.getElementById("userRoleDisplay").innerHTML = "Admin 👑";
+    closeModal('profileModal');
+    applyUserRestrictions();
+    refreshAll();
+    enforceAttendanceRedirect();
+  } else {
+    let acc = sellerAccounts.find(a => a.password === pwd && a.role === role);
+    if (acc) {
+      currentUser = { role: acc.role, name: acc.name };
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      document.getElementById("userRoleDisplay").innerHTML = `${acc.name} (${acc.role === 'seller' ? 'Vendeur' : (acc.role === 'accountant' ? 'Comptable' : 'Magasinier')})`;
+      closeModal('profileModal');
+      applyUserRestrictions();
+      refreshAll();
+      enforceAttendanceRedirect();
+    } else alert("Mot de passe incorrect");
+  }
+};
+
+// Synchronisation manuelle avec feedback visuel
+window.syncWithCloud = async function() {
+  const btns = document.querySelectorAll(".sync-btn");
+  btns.forEach(btn => { btn.innerText = "🔄 ..."; btn.disabled = true; });
+  try {
+    const snapshots = await Promise.all([
+      getDoc(doc(db, "products", "data")),
+      getDoc(doc(db, "sales", "data")),
+      getDoc(doc(db, "expenses", "data")),
+      getDoc(doc(db, "clients", "data")),
+      getDoc(doc(db, "employees", "data")),
+      getDoc(doc(db, "attendance", "data")),
+      getDoc(doc(db, "commissions", "data")),
+      getDoc(doc(db, "logs", "data")),
+      getDoc(doc(db, "payments", "data")),
+      getDoc(doc(db, "sellerAccounts", "data")),
+      getDoc(collections.settings)
+    ]);
+    if (snapshots[0].exists()) products = snapshots[0].data().list;
+    if (snapshots[1].exists()) sales = snapshots[1].data().list;
+    if (snapshots[2].exists()) expenses = snapshots[2].data().list;
+    if (snapshots[3].exists()) clients = snapshots[3].data().list;
+    if (snapshots[4].exists()) employees = snapshots[4].data().list;
+    if (snapshots[5].exists()) attendance = snapshots[5].data().list;
+    if (snapshots[6].exists()) commissionRates = snapshots[6].data().list;
+    if (snapshots[7].exists()) activityLogs = snapshots[7].data().list;
+    if (snapshots[8].exists()) payments = snapshots[8].data().list;
+    if (snapshots[9].exists()) sellerAccounts = snapshots[9].data().list;
+    if (snapshots[10].exists()) {
+      const s = snapshots[10].data();
+      storeInfo = s.storeInfo || storeInfo;
+      monthlyGoal = s.monthlyGoal || monthlyGoal;
+      stockThreshold = s.stockThreshold || stockThreshold;
+      language = s.language || language;
+      timeFormat = s.timeFormat || timeFormat;
+      taxRate = s.taxRate || taxRate;
+      baseCurrency = s.baseCurrency || baseCurrency;
+      exchangeRate = s.exchangeRate || exchangeRate;
+    }
+    saveAll();
+
+    // Feedback visuel : vert pendant 2s, rouge pendant 5s, puis bleu
+    btns.forEach(btn => {
+      btn.classList.add("success");
+      btn.innerText = "Mise à jour...";
+      setTimeout(() => {
+        btn.classList.remove("success");
+        btn.classList.add("error");
+        btn.innerText = "✔️Terminé";
+        setTimeout(() => {
+          btn.classList.remove("error");
+          btn.innerText = "🔄 Synchro";
+          btn.disabled = false;
+        }, 5000);
+      }, 2000);
+    });
+  } catch(err) {
+    console.error(err);
+    btns.forEach(btn => {
+      btn.classList.add("error");
+      btn.innerText = "⚠️ Erreur";
+      setTimeout(() => {
+        btn.classList.remove("error");
+        btn.innerText = "🔄 Synchro";
+        btn.disabled = false;
+      }, 3000);
+    });
+  }
+};
+
+// Imports, exports, etc.
+window.importProducts = function () { if (!hasPermission('import_products')) { alert("Permission refusée"); return; } let input = document.createElement('input'); input.type = 'file'; input.accept = '.json'; input.onchange = e => { let file = e.target.files[0]; let reader = new FileReader(); reader.onload = ev => { try { let data = JSON.parse(ev.target.result); let imported = data.map(item => ({ id: Date.now() + Math.floor(Math.random() * 10000), name: item.produit || item.name, buyPrice: item.prix_achat || item.buyPrice || 0, sellPrice: item.prix_vente || item.sellPrice || 0, stock: item.stock || 0 })); imported.forEach(prod => { let existing = products.find(p => p.name === prod.name); if (existing) existing.stock += prod.stock; else products.push(prod); }); logActivity("IMPORT", `${imported.length} produits importés`); saveAll(); alert(`${imported.length} produits importés`); refreshSelectors(); } catch (err) { alert("Format invalide"); } }; reader.readAsText(file); }; input.click(); };
+window.exportAllData = function () { let data = { sales, expenses, products, clients, employees, attendance, commissionRates, activityLogs, payments, sellerAccounts, storeInfo, monthlyGoal, stockThreshold, taxRate, baseCurrency, exchangeRate }; let json = JSON.stringify(data, null, 2); let blob = new Blob([json], { type: "application/json" }); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href); };
+window.importAllData = function () { let input = document.createElement('input'); input.type = 'file'; input.accept = '.json'; input.onchange = e => { let file = e.target.files[0]; let reader = new FileReader(); reader.onload = ev => { try { let data = JSON.parse(ev.target.result); if (data.sales) sales = data.sales; if (data.expenses) expenses = data.expenses; if (data.products) products = data.products; if (data.clients) clients = data.clients; if (data.employees) employees = data.employees; if (data.attendance) attendance = data.attendance; if (data.commissionRates) commissionRates = data.commissionRates; if (data.activityLogs) activityLogs = data.activityLogs; if (data.payments) payments = data.payments; if (data.sellerAccounts) sellerAccounts = data.sellerAccounts; if (data.storeInfo) storeInfo = data.storeInfo; if (data.monthlyGoal) monthlyGoal = data.monthlyGoal; if (data.stockThreshold) stockThreshold = data.stockThreshold; if (data.taxRate) taxRate = data.taxRate; if (data.baseCurrency) baseCurrency = data.baseCurrency; if (data.exchangeRate) exchangeRate = data.exchangeRate; saveAll(); alert("Données importées"); location.reload(); } catch (err) { alert("Format invalide"); } }; reader.readAsText(file); }; input.click(); };
+window.resetAllData = function () { if (confirm("⚠️ Supprimer TOUTES les données ?")) { localStorage.clear(); location.reload(); } };
+window.saveSettings = function () { storeInfo.name = document.getElementById("storeName").value; storeInfo.phone = document.getElementById("storePhone").value; monthlyGoal = parseInt(document.getElementById("monthlyGoal").value) || 100000; stockThreshold = parseInt(document.getElementById("stockThreshold").value) || 5; taxRate = parseFloat(document.getElementById("taxRate").value) || 0; baseCurrency = document.getElementById("baseCurrency").value; let manualRate = parseFloat(document.getElementById("exchangeRate").value); if (!isNaN(manualRate)) exchangeRate = manualRate; language = document.getElementById("languageSelect").value; timeFormat = document.getElementById("timeFormatSelect").value; let theme = document.getElementById("themeSelect").value; if (theme === 'dark') document.body.classList.add('dark'); else document.body.classList.remove('dark'); localStorage.setItem('theme', theme); logActivity("PARAMETRES", "Modification des paramètres"); saveAll(); alert("Paramètres enregistrés"); };
+window.fetchExchangeRate = async function () { try { const res = await fetch(`https://api.exchangerate.host/latest?base=XAF&symbols=EUR,USD`); const data = await res.json(); if (data.rates && data.rates.EUR) { exchangeRate = data.rates.EUR; localStorage.setItem('exchangeRate', exchangeRate); document.getElementById("exchangeRate").value = exchangeRate; alert(`Taux mis à jour : 1 XAF = ${exchangeRate} EUR, 1 XAF = ${data.rates.USD} USD`); saveAll(); } else throw new Error(); } catch (err) { alert("Erreur lors de la récupération des taux."); } };
+window.saveClient = function () { let name = document.getElementById("clientName").value, phone = document.getElementById("clientPhone").value, email = document.getElementById("clientEmail").value; if (!name) { alert("Nom requis"); return; } clients.push({ id: Date.now(), name, phone, email }); logActivity("CLIENT", `Ajout client ${name}`); saveAll(); closeModal('clientModal'); refreshSelectors(); alert(`Client "${name}" ajouté`); };
+window.saveExpense = function () { if (currentUser.role !== "admin") { alert("Réservé admin"); return; } let date = document.getElementById("expenseDate").value || new Date().toISOString().slice(0,10); let desc = document.getElementById("expenseDesc").value; let cat = document.getElementById("expenseCat").value; let amount = parseFloat(document.getElementById("expenseAmount").value); if (!desc || !amount) { alert("Remplissez tous les champs"); return; } expenses.unshift({ id: Date.now(), date, description: desc, category: cat, amount }); logActivity("DEPENSE", `Ajout dépense ${desc} de ${formatCurrency(amount)}`); saveAll(); closeModal('expenseModal'); };
+window.saveProduct = function () { if (currentUser.role !== "admin") { alert("Réservé admin"); return; } let name = document.getElementById("productName").value; let buy = parseFloat(document.getElementById("productBuyPrice").value); let sell = parseFloat(document.getElementById("productSellPrice").value); let stock = parseInt(document.getElementById("productStock").value); if (!name || !buy || !sell) { alert("Remplissez tous les champs"); return; } products.push({ id: Date.now(), name, buyPrice: buy, sellPrice: sell, stock }); logActivity("PRODUIT", `Ajout produit ${name}`); saveAll(); closeModal('productModal'); refreshSelectors(); };
+window.saveEmployee = function () { if (currentUser.role !== "admin") { alert("Réservé admin"); return; } let name = document.getElementById("employeeName").value; let role = document.getElementById("employeeRole").value; let salary = parseFloat(document.getElementById("employeeSalary").value); let days = Array.from(document.getElementById("employeeDays").selectedOptions).map(o => o.value); if (!name) { alert("Nom requis"); return; } employees.push({ id: Date.now(), name, role, salary, days }); logActivity("EMPLOYE", `Ajout employé ${name}`); saveAll(); closeModal('employeeModal'); };
+window.generateSellerAccount = function () { let name = document.getElementById("newSellerName").value; let role = document.getElementById("newSellerRole").value; let customPassword = document.getElementById("newSellerPassword").value.trim(); if (!name) { alert("Nom requis"); return; } let pwd = customPassword ? customPassword : Math.random().toString(36).slice(-8); let account = { id: Date.now(), name, role: role, username: name.toLowerCase().replace(/\s/g, ''), password: pwd, createdAt: new Date().toISOString() }; sellerAccounts.push(account); logActivity("COMPTE", `Création compte pour ${name} (${role})`); saveAll(); alert(`Compte créé !\n👤 ${name}\n🔑 Mot de passe: ${pwd}`); closeModal('generatePasswordModal'); document.getElementById("newSellerName").value = ""; document.getElementById("newSellerRole").value = "seller"; document.getElementById("newSellerPassword").value = ""; renderSellerAccounts(); };
+window.deleteSellerAccount = function (id) { if (confirm("Supprimer ce compte ?")) { sellerAccounts = sellerAccounts.filter(acc => acc.id !== id); logActivity("SUPPRESSION", `Suppression compte ID ${id}`); saveAll(); renderSellerAccounts(); } };
+window.deleteSale = function (id) { if (currentUser.role === "admin") { let sale = sales.find(s => s.id === id); sales = sales.filter(s => s.id !== id); logActivity("SUPPRESSION", `Vente #${id} de ${formatCurrency(sale.totalTTC)}`); saveAll(); } else alert("Permission refusée"); };
+window.deleteExpense = function (id) { if (currentUser.role === "admin") { expenses = expenses.filter(e => e.id !== id); logActivity("SUPPRESSION", `Dépense ID ${id}`); saveAll(); } else alert("Permission refusée"); };
+window.deleteProduct = function (id) { if (currentUser.role === "admin") { let p = products.find(p => p.id === id); products = products.filter(p => p.id !== id); logActivity("SUPPRESSION", `Produit ${p.name}`); saveAll(); refreshSelectors(); } else alert("Permission refusée"); };
+window.deleteEmployee = function (id) { if (currentUser.role === "admin") { employees = employees.filter(e => e.id !== id); logActivity("SUPPRESSION", `Employé ID ${id}`); saveAll(); } else alert("Permission refusée"); };
+window.editProduct = function (id) { if (!hasPermission('edit_products')) { alert("Permission refusée"); return; } let p = products.find(p => p.id === id); if (p) { let oldPrice = p.sellPrice; p.name = prompt("Nom", p.name) || p.name; p.buyPrice = parseFloat(prompt("Prix achat", p.buyPrice)) || p.buyPrice; p.sellPrice = parseFloat(prompt("Prix vente", p.sellPrice)) || p.sellPrice; p.stock = parseInt(prompt("Stock", p.stock)) || p.stock; if (oldPrice !== p.sellPrice) logActivity("MODIFICATION", `Produit ${p.name} : prix modifié de ${oldPrice} à ${p.sellPrice}`); saveAll(); refreshSelectors(); } };
+window.editEmployee = function (id) { if (currentUser.role !== "admin") { alert("Permission refusée"); return; } let e = employees.find(e => e.id === id); if (e) { e.name = prompt("Nom", e.name) || e.name; e.salary = parseFloat(prompt("Salaire", e.salary)) || e.salary; saveAll(); } };
+window.viewClientSales = function (id) { let client = clients.find(c => c.id === id); let clientSales = sales.filter(s => s.client === client.name); alert(`📜 Historique de ${client.name}\n${clientSales.map(s => `${s.date}: ${s.items.map(i => `${i.qty}x ${i.productName}`).join(", ")} - ${formatCurrency(s.totalTTC)}`).join("\n") || "Aucune vente"}`); };
+window.initPayment = function (method) { currentPaymentMethod = method; document.getElementById("paymentForm").style.display = "block"; document.getElementById("paymentAmount").focus(); };
+window.processPayment = function () { let amount = parseFloat(document.getElementById("paymentAmount").value); let phone = document.getElementById("paymentPhone").value; if (!amount || !phone) { alert("Remplissez les champs"); return; } payments.unshift({ id: Date.now(), date: new Date().toISOString().slice(0,10), method: currentPaymentMethod, amount, phone, status: "Payé" }); logActivity("PAIEMENT", `${currentPaymentMethod} de ${formatCurrency(amount)}`); alert(`Paiement de ${formatCurrency(amount)} effectué`); renderPayments(); closePaymentForm(); };
+window.closePaymentForm = function () { document.getElementById("paymentForm").style.display = "none"; };
+window.generateSellerReport = function () { let date = document.getElementById("reportDate").value; if (!date) { alert("Choisissez une date"); return; } let dailySales = sales.filter(s => s.date === date); if (dailySales.length === 0) { document.getElementById("sellerReportResult").innerHTML = "<p>Aucune vente ce jour</p>"; return; } let stats = {}; dailySales.forEach(s => { let seller = s.seller || 'Admin'; if (!stats[seller]) stats[seller] = { total: 0, benef: 0, ventes: [] }; stats[seller].total += s.totalTTC; s.items.forEach(item => { let p = products.find(pr => pr.id === item.productId); if (p) stats[seller].benef += (p.sellPrice - p.buyPrice) * item.qty; }); stats[seller].ventes.push(s); }); let html = `<div><h4>Rapport du ${date}</h4>`; for (let [seller, st] of Object.entries(stats)) { html += `<div style="margin-top:10px"><strong>👤 ${seller}</strong><br>Montant: ${formatCurrency(st.total)}<br>Bénéfice: ${formatCurrency(st.benef)}<details><summary>Détail</summary><ul>${st.ventes.map(v => `<li>${v.client} : ${v.items.map(i => `${i.qty}x ${i.productName}`).join(", ")} - ${formatCurrency(v.totalTTC)}</li>`).join('')}</ul></details></div>`; } html += `</div>`; document.getElementById("sellerReportResult").innerHTML = html; };
+window.showHelp = function (topic) { let msgs = { vente: "📖 Enregistrement d'une vente :\n1. Onglet Ventes\n2. Nouvelle Vente\n3. Choisir le client (ou laisser 'Client occasionnel')\n4. Ajouter des produits avec les quantités\n5. Sélectionner le statut (Payé ou Crédit)\n6. Valider\n7. Le reçu est imprimable.", pointage: "⏱️ Pointage :\n- Aller dans l'onglet Pointage\n- Cliquer sur 'Arrivée' le matin\n- Cliquer sur 'Départ' le soir\n- L'administrateur voit tous les pointages\n- Le pointage est obligatoire avant toute action.", commission: "💰 Commissions :\n- Les commissions sont calculées sur le CA mensuel\n- Configurer les taux dans l'onglet Commissions (ex: global:5 pour 5% pour tous, ou nom:10 pour un vendeur spécifique)\n- Mise à jour automatique chaque mois.", credit: "💸 Gestion des crédits :\n- Lors d'une vente, choisir 'À crédit'\n- Le montant dû apparaît dans l'onglet Dettes\n- Enregistrer des remboursements partiels\n- Rappel automatique après 30 jours.", stock: "📦 Stocks :\n- Les stocks diminuent automatiquement lors des ventes\n- Seuil d'alerte configurable dans Paramètres\n- Import possible de produits via JSON.", multi: "🔄 Multi-appareils :\n- Les données sont synchronisées toutes les 5 minutes\n- Synchronisation manuelle via le bouton 'Synchro'\n- Tous les utilisateurs partagent les mêmes données." }; alert(msgs[topic] || "Consultez l'aide détaillée dans l'onglet Aide."); };
+window.openExpenseModal = function () { if (currentUser.role === "admin") { document.getElementById("expenseDate").value = new Date().toISOString().slice(0,10); document.getElementById("expenseModal").style.display = "flex"; } else alert("Réservé admin"); };
+window.openClientModal = function () { document.getElementById("clientModal").style.display = "flex"; };
+window.openProductModal = function () { if (hasPermission('edit_products')) document.getElementById("productModal").style.display = "flex"; else alert("Permission refusée"); };
+window.openEmployeeModal = function () { if (currentUser.role === "admin") document.getElementById("employeeModal").style.display = "flex"; else alert("Réservé admin"); };
+window.openProfileModal = function () { document.getElementById("profileModal").style.display = "flex"; };
+window.openGeneratePasswordModal = function () { if (currentUser.role === "admin") document.getElementById("generatePasswordModal").style.display = "flex"; else alert("Réservé admin"); };
+window.closeModal = function (id) { document.getElementById(id).style.display = "none"; };
+window.printReceipt = printReceipt;
+
+function renderSales() { let search = document.getElementById("searchSales")?.value.toLowerCase() || ""; let filtered = sales.filter(s => s.client.toLowerCase().includes(search) || s.items.some(i => i.productName.toLowerCase().includes(search))); let html = ""; filtered.forEach(s => { let articles = s.items.map(i => `${i.qty}x ${i.productName}`).join(", "); html += `<tr><td>${formatDateOnly(s.date)}</td><td>${s.seller || 'Admin'}</td><td>${s.client}</td><td>${articles}</td><td>${formatCurrency(s.totalTTC)}</td><td><span class="badge badge-${s.status}">${s.status === 'paid' ? 'Payé' : (s.remaining > 0 ? `À crédit (${formatCurrency(s.remaining)})` : 'Payé')}</span></td><td><button class="btn btn-sm" onclick="printReceipt(${s.id})">🧾 Reçu</button>${currentUser.role === "admin" ? `<button class="btn btn-sm btn-danger" onclick="deleteSale(${s.id})">🗑️</button>` : ''}${s.status === "unpaid" && s.remaining > 0 ? `<button class="btn btn-sm btn-primary" onclick="openRepaymentModal(${s.id})">💵 Remb.</button>` : ''}</td></tr>`; }); document.getElementById("salesList").innerHTML = html; }
+function renderExpenses() { let html = ""; expenses.forEach(e => { html += `<tr><td>${formatDateOnly(e.date)}</td><td>${e.description}</td><td>${e.category}</td><td>${formatCurrency(e.amount)}</td><td>${currentUser.role === "admin" ? `<button class="btn btn-sm btn-danger" onclick="deleteExpense(${e.id})">🗑️</button>` : '-'}</td></tr>`; }); document.getElementById("expensesList").innerHTML = html; }
+function renderProducts() { let html = ""; products.forEach(p => { let margin = ((p.sellPrice - p.buyPrice) / p.sellPrice * 100).toFixed(0); let stockColor = p.stock < stockThreshold ? 'red' : 'green'; html += `<tr><td>${p.name}</td><td>${formatCurrency(p.buyPrice)}</td><td>${formatCurrency(p.sellPrice)}</td><td>${margin}%</td><td style="color:${stockColor}">${p.stock}</td><td>${currentUser.role === "admin" ? `<button class="btn btn-sm" onclick="editProduct(${p.id})">✏️</button> <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.id})">🗑️</button>` : '-'}</td></tr>`; }); document.getElementById("productsList").innerHTML = html; }
+function renderClients() { let html = ""; clients.forEach(c => { html += `<div style="background:#f0f2f5; border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between;"><div><strong>${c.name}</strong><br>📞 ${c.phone}<br>✉️ ${c.email}</div><div><button class="btn btn-sm" onclick="viewClientSales(${c.id})">📜 Ventes</button></div></div>`; }); document.getElementById("clientsList").innerHTML = html; }
+function renderEmployees() { let html = ""; employees.forEach(e => { html += `<div style="background:#f0f2f5; border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between;"><div><strong>${e.name}</strong> - ${e.role}<br>💰 ${formatCurrency(e.salary)}/mois</div><div>${currentUser.role === "admin" ? `<button class="btn btn-sm" onclick="editEmployee(${e.id})">✏️</button> <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${e.id})">🗑️</button>` : '-'}</div></div>`; }); document.getElementById("employeesList").innerHTML = html; let days = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]; let scheduleHtml = "<table style='width:100%'><tr>" + days.map(d => `<th>${d}</th>`).join("") + "</tr><tr>"; days.forEach(day => { let workers = employees.filter(e => e.days?.includes(day)).map(e => e.name).join(", "); scheduleHtml += `<td style="padding:8px">${workers || "---"}${workers ? " 👔" : ""}</td>`; }); scheduleHtml += "</tr></table>"; document.getElementById("schedule").innerHTML = scheduleHtml; }
+function renderPayments() { let html = ""; payments.slice(0,10).forEach(p => { html += `<tr><td>${formatDateOnly(p.date)}</td><td>${p.method}</td><td>${formatCurrency(p.amount)}</td></tr>`; }); document.getElementById("paymentHistory").innerHTML = html; }
+function renderTopProducts() { let profitMap = {}; sales.forEach(s => { s.items.forEach(item => { let p = products.find(pr => pr.id === item.productId); if (p) profitMap[item.productName] = (profitMap[item.productName] || 0) + (p.sellPrice - p.buyPrice) * item.qty; }); }); let sorted = Object.entries(profitMap).sort((a,b) => b[1] - a[1]).slice(0,3); document.getElementById("topProducts").innerHTML = sorted.map(([name, profit]) => `<div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #e2e8f0;"><strong>${name}</strong><span>Bénéfice: ${formatCurrency(profit)}</span></div>`).join("") || "<p>Aucune donnée</p>"; }
+function renderSellerAccounts() { let html = ""; sellerAccounts.forEach(acc => { html += `<div style="background:#f0f2f5; padding:10px; margin-bottom:8px; border-radius:8px;"><div><strong>${acc.name}</strong> - ${acc.role === 'seller' ? 'Vendeur' : (acc.role === 'accountant' ? 'Comptable' : 'Magasinier')}<br><span class="password-visible">🔑 Mot de passe: ${acc.password}</span></div><div><button class="btn btn-sm btn-danger" onclick="deleteSellerAccount(${acc.id})">🗑️</button></div></div>`; }); if (sellerAccounts.length === 0) html = "<p>Aucun compte vendeur</p>"; document.getElementById("sellerAccountsList").innerHTML = html; }
+function renderDebts() { const unpaidSales = sales.filter(s => s.status === "unpaid" && s.remaining > 0); let html = ""; unpaidSales.forEach(sale => { const client = clients.find(c => c.name === sale.client) || { name: sale.client, phone: "?" }; const overdue = (new Date() - new Date(sale.date)) > 30 * 24 * 60 * 60 * 1000; html += `<div style="border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:10px; ${overdue ? 'background:#fff5f5' : ''}"><div><strong>${sale.client}</strong> (${client.phone})</div><div>Vente du ${formatDateOnly(sale.date)} - Montant initial: ${formatCurrency(sale.totalTTC)}</div><div>Reste dû: ${formatCurrency(sale.remaining)}</div><div>Dernier paiement: ${sale.payments && sale.payments.length ? formatDateOnly(sale.payments[sale.payments.length-1].date) : 'Aucun'}</div><div><button class="btn btn-sm btn-primary" onclick="openRepaymentModal(${sale.id})">💵 Enregistrer un paiement</button></div>${overdue ? '<div class="reminder" style="margin-top:5px;">⚠️ Paiement en retard depuis plus de 30 jours</div>' : ''}</div>`; }); if (unpaidSales.length === 0) html = "<p>Aucune dette en cours.</p>"; document.getElementById("debtsList").innerHTML = html; }
+window.exportLogs = function () { let dataStr = JSON.stringify(activityLogs, null, 2); let blob = new Blob([dataStr], { type: "application/json" }); let url = URL.createObjectURL(blob); let a = document.createElement('a'); a.href = url; a.download = `logs_${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url); };
+function computeKPIs() { let currentMonth = new Date().toISOString().slice(0,7); let income = sales.filter(s => s.date.slice(0,7) === currentMonth && s.status === "paid").reduce((s, t) => s + t.totalTTC, 0); let expenseTotal = expenses.filter(e => e.date.slice(0,7) === currentMonth).reduce((s, e) => s + e.amount, 0); let profit = income - expenseTotal; let stockValue = products.reduce((s, p) => s + (p.sellPrice * p.stock), 0); let margin = income > 0 ? (profit / income * 100).toFixed(1) : 0; let incomeProgress = (income / monthlyGoal * 100); document.getElementById("totalIncome").innerHTML = formatCurrency(income); document.getElementById("totalExpense").innerHTML = formatCurrency(expenseTotal); document.getElementById("totalProfit").innerHTML = formatCurrency(profit); document.getElementById("profitMargin").innerHTML = `Marge: ${margin}%`; document.getElementById("stockValue").innerHTML = formatCurrency(stockValue); document.getElementById("incomeProgress").style.width = Math.min(incomeProgress, 100) + "%"; let lowStock = products.filter(p => p.stock < stockThreshold); document.getElementById("stockAlert").innerHTML = lowStock.length ? `⚠️ ${lowStock.length} stock faible` : "✓ OK"; }
+function updateCharts() { let last7 = []; for (let i=6; i>=0; i--) { let d = new Date(); d.setDate(d.getDate()-i); let dayStr = d.toISOString().slice(0,10); let total = sales.filter(s => s.date === dayStr && s.status === "paid").reduce((s, t) => s + t.totalTTC, 0); last7.push(total); } if (salesChart) salesChart.destroy(); let ctx = document.getElementById("salesChart").getContext("2d"); salesChart = new Chart(ctx, { type: 'line', data: { labels: ['J-6','J-5','J-4','J-3','J-2','J-1','Auj'], datasets: [{ label: 'Ventes', data: last7, borderColor: '#22c55e', fill: false }] }, options: { responsive: true, maintainAspectRatio: false } }); let expenseByCat = {}; expenses.forEach(e => expenseByCat[e.category] = (expenseByCat[e.category] || 0) + e.amount); if (expenseChart) expenseChart.destroy(); let ctx2 = document.getElementById("expenseChart").getContext("2d"); expenseChart = new Chart(ctx2, { type: 'doughnut', data: { labels: Object.keys(expenseByCat), datasets: [{ data: Object.values(expenseByCat), backgroundColor: ['#dc2626','#f97316','#eab308','#8b5cf6'] }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+function generateComparison() { let currentMonth = new Date().toISOString().slice(0,7); let lastMonth = new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString().slice(0,7); let currentIncome = sales.filter(s => s.date.slice(0,7) === currentMonth && s.status === "paid").reduce((s, t) => s + t.totalTTC, 0); let lastIncome = sales.filter(s => s.date.slice(0,7) === lastMonth && s.status === "paid").reduce((s, t) => s + t.totalTTC, 0); let change = lastIncome ? ((currentIncome - lastIncome) / lastIncome * 100).toFixed(1) : 0; document.getElementById("comparison").innerHTML = `<div><strong>📊 ${formatCurrency(currentIncome)}</strong> ce mois vs <strong>${formatCurrency(lastIncome)}</strong> mois dernier<br>${change > 0 ? `▲ +${change}%` : `▼ ${change}%`}</div>`; }
+function generateForecast() { let last3 = []; for (let i=1; i<=3; i++) { let d = new Date(); d.setMonth(d.getMonth()-i); let month = d.toISOString().slice(0,7); let inc = sales.filter(s => s.date.slice(0,7) === month && s.status === "paid").reduce((s, t) => s + t.totalTTC, 0); last3.push(inc); } let avg = last3.reduce((a,b) => a+b, 0)/3; document.getElementById("forecast").innerHTML = `<div><strong>🔮 Prévision mois prochain:</strong> ${formatCurrency(avg)}<br><small>Basé sur moyenne des 3 derniers mois</small></div>`; }
+window.checkOverdueDebts = function () { const overdueSales = sales.filter(s => s.status === "unpaid" && s.remaining > 0 && (new Date() - new Date(s.date)) > 30*24*60*60*1000); if (overdueSales.length === 0) alert("Aucune dette en retard."); else { let msg = "🔔 Rappels de paiement :\n"; overdueSales.forEach(s => msg += `- ${s.client} : ${formatCurrency(s.remaining)} dû depuis le ${formatDateOnly(s.date)}\n`); alert(msg); } };
+
+async function init() {
+  let savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark') document.body.classList.add('dark');
+  document.getElementById("themeSelect").value = savedTheme || 'light';
+  document.getElementById("storeName").value = storeInfo.name;
+  document.getElementById("storePhone").value = storeInfo.phone;
+  document.getElementById("monthlyGoal").value = monthlyGoal;
+  document.getElementById("stockThreshold").value = stockThreshold;
+  document.getElementById("taxRate").value = taxRate;
+  document.getElementById("baseCurrency").value = baseCurrency;
+  document.getElementById("exchangeRate").value = exchangeRate;
+  document.getElementById("languageSelect").value = language;
+  document.getElementById("timeFormatSelect").value = timeFormat;
+  document.getElementById("reportDate").value = new Date().toISOString().slice(0,10);
+  document.getElementById("userRoleDisplay").innerHTML = currentUser.role === "admin" ? "Admin 👑" : `${currentUser.name}`;
+  applyUserRestrictions();
+  startFirestoreListeners();
+  refreshAll();
+  updateDateTime();
+  setInterval(updateDateTime, 60000);
+  await syncWithCloud();
+  setInterval(async () => { await syncWithCloud(); }, 300000);
+  document.getElementById("searchSales").oninput = () => renderSales();
+  window.onclick = (e) => { if (e.target.classList.contains('modal')) e.target.style.display = "none"; };
+  enforceAttendanceRedirect();
+}
+init();
+</script>
+</body>
+</html>
